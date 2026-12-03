@@ -17,6 +17,8 @@ use Spryker\Glue\Kernel\AbstractBundleDependencyProvider;
 class MerchantDependencyProvider extends AbstractBundleDependencyProvider
 {
     /**
+     * @api
+     *
      * @return array<\Spryker\Glue\MerchantExtension\Dependency\Plugin\MerchantBackendResourceExpanderPluginInterface>
      */
     protected function getMerchantBackendResourceExpanderPlugins(): array
@@ -25,6 +27,8 @@ class MerchantDependencyProvider extends AbstractBundleDependencyProvider
     }
 
     /**
+     * @api
+     *
      * @return array<\Spryker\Glue\MerchantExtension\Dependency\Plugin\MerchantBackendTransferExpanderPluginInterface>
      */
     protected function getMerchantBackendTransferExpanderPlugins(): array

@@ -139,6 +139,8 @@ class MerchantDependencyProvider extends AbstractBundleDependencyProvider
     }
 
     /**
+     * @api
+     *
      * @return array<\Spryker\Zed\MerchantExtension\Dependency\Plugin\MerchantPostUpdatePluginInterface>
      */
     protected function getMerchantPostUpdatePlugins(): array
@@ -147,6 +149,8 @@ class MerchantDependencyProvider extends AbstractBundleDependencyProvider
     }
 
     /**
+     * @api
+     *
      * @return array<\Spryker\Zed\MerchantExtension\Dependency\Plugin\MerchantPostCreatePluginInterface>
      */
     protected function getMerchantPostCreatePlugins(): array
@@ -155,6 +159,8 @@ class MerchantDependencyProvider extends AbstractBundleDependencyProvider
     }
 
     /**
+     * @api
+     *
      * @return array<\Spryker\Zed\MerchantExtension\Dependency\Plugin\MerchantValidatorPluginInterface>
      */
     protected function getMerchantValidatorPlugins(): array
@@ -163,6 +169,8 @@ class MerchantDependencyProvider extends AbstractBundleDependencyProvider
     }
 
     /**
+     * @api
+     *
      * @deprecated Use {@link \Spryker\Zed\Merchant\MerchantDependencyProvider::getMerchantBulkExpanderPlugins()} instead.
      *
      * @return list<\Spryker\Zed\MerchantExtension\Dependency\Plugin\MerchantExpanderPluginInterface>
@@ -173,6 +181,8 @@ class MerchantDependencyProvider extends AbstractBundleDependencyProvider
     }
 
     /**
+     * @api
+     *
      * @return list<\Spryker\Zed\MerchantExtension\Dependency\Plugin\MerchantPostUpdatePluginInterface>
      */
     protected function getMerchantBulkExpanderPlugins(): array
