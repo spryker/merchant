@@ -8,11 +8,14 @@
 namespace SprykerTest\Zed\Merchant\Helper;
 
 use ArrayObject;
+use Codeception\Exception\TestRuntimeException;
 use Codeception\Module;
 use Generated\Shared\DataBuilder\MerchantBuilder;
 use Generated\Shared\DataBuilder\MerchantProfileBuilder;
 use Generated\Shared\DataBuilder\StoreRelationBuilder;
+use Generated\Shared\Transfer\MerchantErrorTransfer;
 use Generated\Shared\Transfer\MerchantProfileTransfer;
+use Generated\Shared\Transfer\MerchantResponseTransfer;
 use Generated\Shared\Transfer\MerchantTransfer;
 use Generated\Shared\Transfer\StoreRelationTransfer;
 use Generated\Shared\Transfer\StoreTransfer;
@@ -44,7 +47,7 @@ class MerchantHelper extends Module
             ->merchant()
             ->facade()
             ->createMerchant($merchantTransfer);
-        $merchantTransfer = $merchantResponseTransfer->getMerchant();
+        $merchantTransfer = $this->getSavedMerchant($merchantResponseTransfer);
 
         if (isset($seedData[MerchantTransfer::STATUS])) {
             $merchantTransfer->setStatus($seedData[MerchantTransfer::STATUS]);
@@ -55,11 +58,9 @@ class MerchantHelper extends Module
         }
 
         if (isset($seedData[MerchantTransfer::IS_ACTIVE]) || isset($seedData[MerchantTransfer::STATUS])) {
-            $merchantTransfer = $this->getLocator()
-                ->merchant()
-                ->facade()
-                ->updateMerchant($merchantTransfer)
-                ->getMerchant();
+            $merchantTransfer = $this->getSavedMerchant(
+                $this->getLocator()->merchant()->facade()->updateMerchant($merchantTransfer),
+            );
         }
 
         $this->getDataCleanupHelper()->_addCleanup(function () use ($merchantTransfer): void {
@@ -176,5 +177,38 @@ class MerchantHelper extends Module
     protected function buildMerchantProfileTransfer(array $seed = []): MerchantProfileTransfer
     {
         return (new MerchantProfileBuilder($seed))->build();
+    }
+
+    /**
+     * A refused create or update answers with the merchant it was handed, which carries no id. Reading
+     * that merchant without looking at the response leaves the next step to fail on a missing
+     * "idMerchant" instead of on the validation that refused the merchant, and the errors that say why
+     * are lost with the response.
+     *
+     * @throws \Codeception\Exception\TestRuntimeException
+     */
+    protected function getSavedMerchant(MerchantResponseTransfer $merchantResponseTransfer): MerchantTransfer
+    {
+        $merchantTransfer = $merchantResponseTransfer->getMerchant();
+
+        if ($merchantResponseTransfer->getIsSuccess() && $merchantTransfer !== null && $merchantTransfer->getIdMerchant() !== null) {
+            return $merchantTransfer;
+        }
+
+        throw new TestRuntimeException(sprintf(
+            'The merchant facade did not save the merchant "%s": %s',
+            $merchantTransfer === null ? '' : (string)$merchantTransfer->getName(),
+            $this->describeMerchantErrors($merchantResponseTransfer),
+        ));
+    }
+
+    protected function describeMerchantErrors(MerchantResponseTransfer $merchantResponseTransfer): string
+    {
+        $messages = array_map(
+            static fn (MerchantErrorTransfer $merchantErrorTransfer): string => (string)$merchantErrorTransfer->getMessage(),
+            $merchantResponseTransfer->getErrors()->getArrayCopy(),
+        );
+
+        return $messages === [] ? 'the response carries no error' : implode(', ', $messages);
     }
 }
